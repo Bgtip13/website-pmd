@@ -234,6 +234,21 @@ function sortCategories(cats: string[]): string[] {
   });
 }
 
+/* Khusus PDF: urutan sama seperti sortCategories, tetapi AKSESORIS selalu
+ * dipindah ke paling akhir (termasuk setelah kategori yang tidak terdaftar). */
+function isAccessoriesCategory(cat: string): boolean {
+  const key = cat.toLowerCase().trim();
+  return (CATEGORY_ALIASES[key] ?? key.toUpperCase()) === "AKSESORIS";
+}
+
+function sortCategoriesForPdf(cats: string[]): string[] {
+  const sorted = sortCategories(cats);
+  return [
+    ...sorted.filter((c) => !isAccessoriesCategory(c)),
+    ...sorted.filter((c) => isAccessoriesCategory(c)),
+  ];
+}
+
 /* Rupiah tanpa karakter khusus — aman untuk font helvetica di PDF */
 function formatRupiahPlain(price: number): string {
   return "Rp " + price.toLocaleString("id-ID");
@@ -436,7 +451,7 @@ async function generatePDF(products: Product[]) {
     if (!grouped[cat]) grouped[cat] = [];
     grouped[cat].push(p);
   }
-  const categories = sortCategories(Object.keys(grouped));
+  const categories = sortCategoriesForPdf(Object.keys(grouped));
 
   /* ── Kop surat ── */
   const logo = await loadPdfLogo();
@@ -552,20 +567,20 @@ async function generatePDF(products: Product[]) {
     };
   };
 
-  categories.forEach((cat) => {
+  categories.forEach((cat, catIndex) => {
     const items = grouped[cat];
 
-    /* Ukur semua baris dulu. Judul kategori hanya digambar kalau di halaman
-     * itu masih muat: judul + judul kolom + brand pertama + produk pertamanya.
-     * SAFETY menutup selisih kecil antara perkiraan dan hasil autoTable. */
+    /* Ukur semua baris dulu. SAFETY menutup selisih kecil antara perkiraan
+     * dan hasil autoTable. */
     const SAFETY = 6;
     const groups = groupByBrand(items).map((g) => ({
       brand: g.brand,
       rows: g.items.map(({ p, no }) => measureItem(p, no)),
     }));
 
-    const firstNeed = 6 + 2.5 + HEAD_H + BRAND_ROW_H + groups[0].rows[0].height;
-    if (cursorY + firstNeed + SAFETY > pageLimit) {
+    /* Setiap kategori selalu mulai di halaman baru (kategori pertama tetap
+     * di halaman 1, di bawah kop surat). */
+    if (catIndex > 0) {
       doc.addPage();
       cursorY = tableTop;
     }
