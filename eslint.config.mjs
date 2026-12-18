@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Skrip sekali-pakai (Node/CommonJS), bukan bagian aplikasi:
+    "scripts/**",
   ]),
 ]);
 

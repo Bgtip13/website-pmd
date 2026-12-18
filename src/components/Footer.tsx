@@ -1,3 +1,4 @@
+import { COMPANY, SUPERVISOR, SALES, waLink, formatPhoneDashed } from "@/lib/contacts";
 import Link from "next/link";
 import { MapPin, Mail, Clock, Phone } from "lucide-react";
 
@@ -5,19 +6,19 @@ const areas = [
   {
     name: "Solo Raya",
     sales: "Adelia",
-    phone: "6282342931570",
+    phone: SALES.adelia.phone,
     schedule: "Senin & Kamis",
   },
   {
     name: "DIY & Sekitarnya",
     sales: "April",
-    phone: "6282323352405",
+    phone: SALES.april.phone,
     schedule: "Selasa & Jumat",
   },
   {
     name: "Semarang & Sekitarnya",
     sales: "Fitri",
-    phone: "6282323209960",
+    phone: SALES.fitri.phone,
     schedule: "Rabu & Sabtu",
   },
 ];
@@ -42,11 +43,11 @@ export default function Footer() {
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2">
                 <Phone className="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" />
-                <span>0821-2256-908 (Supervisor)</span>
+                <span>{formatPhoneDashed(SUPERVISOR.phone)} (Supervisor)</span>
               </div>
               <div className="flex items-start gap-2">
                 <Mail className="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" />
-                <span>primamandiridistribusi01@gmail.com</span>
+                <span>{COMPANY.email}</span>
               </div>
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" />
@@ -54,7 +55,7 @@ export default function Footer() {
               </div>
               <div className="flex items-start gap-2">
                 <Clock className="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" />
-                <span>Senin — Sabtu 08.00 — 16.00 WIB</span>
+                <span>{COMPANY.hours}</span>
               </div>
             </div>
           </div>
@@ -78,7 +79,7 @@ export default function Footer() {
               {areas.map((a) => (
                 <a
                   key={a.phone}
-                  href={`https://wa.me/${a.phone}?text=Halo%20Kak%20${a.sales}%2C%20saya%20mau%20tanya%20produk%20pakan%20kucing`}
+                  href={waLink(a.phone, `Halo Kak ${a.sales}, saya mau tanya produk pakan kucing`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-gray-800 rounded-xl p-4 hover:bg-gray-750 border border-gray-700 hover:border-emerald-500/50 transition group"
@@ -99,7 +100,7 @@ export default function Footer() {
 
         <div className="border-t border-gray-800 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
           <p>&copy; {new Date().getFullYear()} CV Prima Mandiri Distribusi. All rights reserved.</p>
-          <p>Jl. Griya Prima Timur utara No.521, Klaten Utara, Klaten, Jawa Tengah 57466</p>
+          <p>{COMPANY.addressShort}</p>
         </div>
       </div>
     </footer>

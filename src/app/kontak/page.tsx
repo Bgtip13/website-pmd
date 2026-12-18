@@ -1,14 +1,15 @@
 "use client";
+import { COMPANY, SALES, SUPERVISOR, waLink, formatPhoneLocal, googleMapsUrl } from "@/lib/contacts";
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Phone, Mail, Clock, MapPin, User, MessageCircle } from "lucide-react";
+import { Phone, Mail, Clock, MapPin, User } from "lucide-react";
 
 const OfficeMap = dynamic(() => import("@/components/OfficeMap"), { ssr: false });
 
 const sales = [
-  { area: "Solo", name: "Adelia", phone: "6282342931570", color: "blue", schedule: "Senin & Kamis" },
-  { area: "DIY", name: "April", phone: "6282323352405", color: "emerald", schedule: "Selasa & Jumat" },
-  { area: "Semarang", name: "Fitri", phone: "6282323209960", color: "violet", schedule: "Rabu & Sabtu" },
+  { area: "Solo", name: "Adelia", phone: SALES.adelia.phone, color: "blue", schedule: "Senin & Kamis" },
+  { area: "DIY", name: "April", phone: SALES.april.phone, color: "emerald", schedule: "Selasa & Jumat" },
+  { area: "Semarang", name: "Fitri", phone: SALES.fitri.phone, color: "violet", schedule: "Rabu & Sabtu" },
 ];
 
 const colorMap: Record<string, { bg: string; border: string; text: string; hover: string }> = {
@@ -24,7 +25,7 @@ export default function KontakPage() {
     <div className="min-h-screen bg-cream">
       {/* Header */}
       <section className="relative overflow-hidden bg-emerald-700">
-        <div className="absolute inset-0 opacity-15" style={{ backgroundImage: "url('/cat-pattern.png')", backgroundSize: "cover", backgroundPosition: "center" }} />
+        <div className="absolute inset-0 opacity-15" style={{ backgroundImage: "url('/cat-pattern.webp')", backgroundSize: "cover", backgroundPosition: "center" }} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">Kontak & Kemitraan</h1>
           <p className="text-emerald-100 text-lg max-w-2xl">Hubungi kami untuk pemesanan, pertanyaan, atau kerjasama.</p>
@@ -47,10 +48,10 @@ export default function KontakPage() {
           <div className="bg-emerald-50 rounded-xl p-5 border border-emerald-100">
             <div className="flex items-center gap-3 mb-2">
               <User size={18} className="text-emerald-600" />
-              <span className="font-semibold text-gray-800">08212256908</span>
+              <span className="font-semibold text-gray-800">{formatPhoneLocal(SUPERVISOR.phone)}</span>
             </div>
             <a
-              href="https://wa.me/628212256908"
+              href={waLink(SUPERVISOR.phone)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 mt-3 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition"
@@ -94,7 +95,7 @@ export default function KontakPage() {
                         <span>{s.phone.replace("62", "0")}</span>
                       </div>
                       <a
-                        href={`https://wa.me/${s.phone}`}
+                        href={waLink(s.phone)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition"
@@ -123,28 +124,29 @@ export default function KontakPage() {
                   <MapPin size={18} className="text-emerald-600 mt-0.5 shrink-0" />
                   <div>
                     <p className="font-medium text-gray-800">Alamat Kantor & Gudang</p>
-                    <p className="text-gray-500">Jl. Griya Prima Timur utara No.521, Dedesan, Belang Wetan, Kec. Klaten Utara, Kab. Klaten, Jawa Tengah 57466</p>
+                    <p className="text-gray-500">{COMPANY.address}</p>
+                    <a href={googleMapsUrl()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-medium text-emerald-600 hover:underline">Buka di Google Maps</a>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Phone size={18} className="text-emerald-600 mt-0.5 shrink-0" />
                   <div>
                     <p className="font-medium text-gray-800">Telepon / WhatsApp</p>
-                    <p className="text-gray-500">Supervisor: 08212256908</p>
+                    <p className="text-gray-500">Supervisor: {formatPhoneLocal(SUPERVISOR.phone)}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Mail size={18} className="text-emerald-600 mt-0.5 shrink-0" />
                   <div>
                     <p className="font-medium text-gray-800">Email</p>
-                    <p className="text-gray-500">primamandiridistribusi01@gmail.com</p>
+                    <p className="text-gray-500">{COMPANY.email}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Clock size={18} className="text-emerald-600 mt-0.5 shrink-0" />
                   <div>
                     <p className="font-medium text-gray-800">Jam Operasional</p>
-                    <p className="text-gray-500">Senin - Sabtu, 08.00 - 16.00 WIB</p>
+                    <p className="text-gray-500">{COMPANY.hours}</p>
                   </div>
                 </div>
               </div>

@@ -1,4 +1,5 @@
 "use client";
+import { SALES } from "@/lib/contacts";
 import dynamic from "next/dynamic";
 import { m } from "motion/react";
 import { MapPin, Truck, PawPrint } from "lucide-react";
@@ -6,7 +7,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import WaveDivider from "@/components/motion/WaveDivider";
 import { TabSwitcher, TabPanel, useTabs } from "@/components/ui/TabSwitcher";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { ease } from "@/lib/motion";
 
 const AreaMap = dynamic(() => import("@/components/AreaMap"), {
   ssr: false,
@@ -19,7 +19,7 @@ const areas = [
     days: "Senin & Kamis",
     cities: ["Surakarta (Solo Kota)", "Boyolali", "Klaten", "Sukoharjo", "Sragen", "Karanganyar", "Wonogiri"],
     sales: "Adelia",
-    phone: "6282342931570",
+    phone: SALES.adelia.phone,
     color: "blue",
   },
   {
@@ -27,7 +27,7 @@ const areas = [
     days: "Selasa & Jumat",
     cities: ["Yogyakarta Kota", "Bantul", "Sleman", "Kulon Progo", "Gunung Kidul", "Kebumen", "Purworejo", "Magelang"],
     sales: "April",
-    phone: "6282323352405",
+    phone: SALES.april.phone,
     color: "emerald",
   },
   {
@@ -35,7 +35,7 @@ const areas = [
     days: "Rabu & Sabtu",
     cities: ["Semarang Kota", "Semarang Kabupaten", "Demak", "Kudus", "Pati", "Grobogan", "Salatiga"],
     sales: "Fitri",
-    phone: "6282323209960",
+    phone: SALES.fitri.phone,
     color: "violet",
   },
 ];
@@ -59,14 +59,14 @@ export default function AreaPage() {
     <div className="min-h-screen bg-cream">
       {/* Header */}
       <section className="relative overflow-hidden bg-emerald-700">
-        <div className="absolute inset-0 opacity-15" style={{ backgroundImage: "url('/cat-pattern.png')", backgroundSize: "cover", backgroundPosition: "center" }} />
+        <div className="absolute inset-0 opacity-15" style={{ backgroundImage: "url('/cat-pattern.webp')", backgroundSize: "cover", backgroundPosition: "center" }} />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
-          <m.h1 initial={{ opacity: 0, y: 24, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.7, ease }} className="mb-3 text-3xl font-semibold text-white md:text-4xl">
+          <h1 style={{ "--y": "24px", "--b": "8px", "--t": "0.7s" } as React.CSSProperties} className="hero-in mb-3 text-3xl font-semibold text-white md:text-4xl">
             Area Layanan
-          </m.h1>
-          <m.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.15 }} className="max-w-2xl text-lg text-emerald-100">
+          </h1>
+          <p style={{ "--y": "16px", "--t": "0.7s", "--d": "0.15s" } as React.CSSProperties} className="hero-in max-w-2xl text-lg text-emerald-100">
             Kami melayani pengiriman pakan hewan ke seluruh area Jawa Tengah dan DIY dengan jadwal rutin dua kali seminggu.
-          </m.p>
+          </p>
         </div>
       </section>
       <WaveDivider from="bg-emerald-700" to="text-cream" />

@@ -1,3 +1,4 @@
+import Papa from "papaparse";
 import { normalizePack, parseVariant } from "./parseVariant";
 
 export interface Product {
@@ -18,97 +19,62 @@ export interface Product {
 const GOOGLE_SHEETS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vSCbisEyweutBA9wwg0rCzoBN6eGiNMHmgjaMg29uFjt_P6WDOhUv6ljIug1eYdPMWH-lxEbngFx5RR/pub?gid=0&single=true&output=csv";
 
-/* ─── Proper CSV parser (handles quoted fields with commas) ─── */
-function parseCSVLine(line: string): string[] {
-  const result: string[] = [];
-  let current = "";
-  let inQuotes = false;
+/** Ubah teks CSV dari Google Sheets menjadi daftar produk. */
+export function parseProductsCsv(text: string): Product[] {
+  const { data } = Papa.parse<string[]>(text.replace(/^\uFEFF/, ""), { skipEmptyLines: "greedy" });
+  if (data.length < 2) return [];
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (i + 1 < line.length && line[i + 1] === '"') {
-          current += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        current += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
-        result.push(current.trim());
-        current = "";
-      } else {
-        current += ch;
-      }
-    }
+  const headers = data[0].map((h) => h.trim().toLowerCase());
+  const col = (key: string) => headers.indexOf(key);
+  const idx = {
+    cat: col("cat"),
+    brand: col("brand"),
+    name: col("name"),
+    variant: col("variant"),
+    price: col("price"),
+    keterangan: col("keterangan"),
+  };
+
+  // Kolom wajib hilang → format spreadsheet berubah; lebih baik error jelas daripada daftar kosong.
+  if (idx.name === -1) throw new Error("Kolom 'name' tidak ditemukan di spreadsheet");
+
+  const cell = (row: string[], i: number) => (i === -1 ? "" : (row[i] ?? "").trim());
+  const products: Product[] = [];
+
+  for (const row of data.slice(1)) {
+    const name = cell(row, idx.name);
+    if (!name) continue; // lewati baris kosong
+
+    // Harga: ambil angkanya saja; "Hubungi Admin" dan sejenisnya menjadi 0
+    const priceNum = parseInt(cell(row, idx.price).replace(/[^0-9]/g, ""), 10);
+    const variant = cell(row, idx.variant);
+    const keterangan = cell(row, idx.keterangan);
+    const { size, flavors } = parseVariant(variant);
+
+    products.push({
+      cat: cell(row, idx.cat),
+      brand: cell(row, idx.brand),
+      name,
+      variant,
+      price: Number.isNaN(priceNum) ? 0 : priceNum,
+      keterangan,
+      size,
+      flavors,
+      pack: normalizePack(keterangan),
+    });
   }
-  result.push(current.trim());
-  return result;
+
+  return products;
 }
 
+/**
+ * Ambil produk dari Google Sheets. Melempar error bila jaringan / respons gagal,
+ * supaya pemanggil bisa menampilkan pesan yang tepat (bukan "produk kosong").
+ */
 export async function fetchProducts(): Promise<Product[]> {
-  try {
-    const res = await fetch(GOOGLE_SHEETS_CSV_URL, { cache: "no-store" });
-    const text = await res.text();
-    const lines = text.split("\n").filter((l) => l.trim() !== "");
-    if (lines.length < 2) return [];
-
-    const headers = parseCSVLine(lines[0]).map((h) =>
-      h.replace(/"/g, "").trim().toLowerCase()
-    );
-
-    const catIdx = headers.findIndex((h) => h === "cat");
-    const brandIdx = headers.findIndex((h) => h === "brand");
-    const nameIdx = headers.findIndex((h) => h === "name");
-    const variantIdx = headers.findIndex((h) => h === "variant");
-    const priceIdx = headers.findIndex((h) => h === "price");
-    const ketIdx = headers.findIndex((h) => h === "keterangan");
-
-    const products: Product[] = [];
-
-    for (let i = 1; i < lines.length; i++) {
-      const cols = parseCSVLine(lines[i]).map((c) => c.replace(/"/g, "").trim());
-
-      // Parse price — extract only numbers, handle "Hubungi Admin" etc.
-      let priceRaw = cols[priceIdx] || "0";
-      let priceNum = parseInt(priceRaw.replace(/[^0-9]/g, ""), 10);
-
-      // If price is NaN or 0 but there IS a price string, check if it's a real number
-      if (isNaN(priceNum)) priceNum = 0;
-
-      const keterangan = (cols[ketIdx] || "").trim();
-
-      // Only include if has a name (skip empty rows)
-      const name = (cols[nameIdx] || "").trim();
-      if (!name) continue;
-
-      const variant = (cols[variantIdx] || "").trim();
-      const { size, flavors } = parseVariant(variant);
-
-      products.push({
-        cat: (cols[catIdx] || "").trim(),
-        brand: (cols[brandIdx] || "").trim(),
-        name: name,
-        variant,
-        price: priceNum,
-        keterangan,
-        size,
-        flavors,
-        pack: normalizePack(keterangan),
-      });
-    }
-
-    return products;
-  } catch (err) {
-    console.error("Failed to fetch products:", err);
-    return [];
-  }
+  const res = await fetch(GOOGLE_SHEETS_CSV_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Spreadsheet tidak bisa diakses (HTTP ${res.status})`);
+  return parseProductsCsv(await res.text());
 }
 
 export function formatRupiah(price: number): string {

@@ -1,4 +1,5 @@
 "use client";
+import { COMPANY, googleMapsUrl } from "@/lib/contacts";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -11,7 +12,7 @@ export default function OfficeMap() {
     if (!mapRef.current || mapInstance.current) return;
 
     const map = L.map(mapRef.current, {
-      center: [-7.6805872, 110.6246145],
+      center: COMPANY.coordinates,
       zoom: 15,
       zoomControl: true,
       attributionControl: true,
@@ -22,9 +23,11 @@ export default function OfficeMap() {
       maxZoom: 19,
     }).addTo(map);
 
-    L.marker([-7.6805872, 110.6246145])
+    L.marker(COMPANY.coordinates)
       .addTo(map)
-      .bindPopup("<strong>CV Prima Mandiri Distribusi</strong><br/>Jl. Griya Prima Timur utara No.521<br/>Klaten, Jawa Tengah 57466")
+      .bindPopup(
+        `<strong>${COMPANY.name}</strong><br/>Jl. Griya Prima Timur utara No.521<br/>Klaten, Jawa Tengah 57466<br/><a href="${googleMapsUrl()}" target="_blank" rel="noopener noreferrer">Buka di Google Maps</a>`
+      )
       .openPopup();
 
     mapInstance.current = map;

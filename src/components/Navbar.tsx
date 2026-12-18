@@ -1,7 +1,8 @@
 "use client";
+import { SUPERVISOR, waLink } from "@/lib/contacts";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { ease } from "@/lib/motion";
@@ -14,33 +15,30 @@ const navLinks = [
   { label: "Kontak", href: "/kontak" },
 ];
 
-const WA_URL =
-  "https://wa.me/628212256908?text=Halo%2C%20saya%20tertarik%20dengan%20produk%20CV%20Prima%20Mandiri%20Distribusi";
+const WA_URL = waLink(SUPERVISOR.phone, "Halo, saya tertarik dengan produk CV Prima Mandiri Distribusi");
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // Menu terbuka hanya untuk halaman tempat ia dibuka → otomatis menutup saat pindah halaman
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
   const [logoError, setLogoError] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollY, scrollYProgress } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 12));
 
-  // tutup menu mobile saat pindah halaman
-  useEffect(() => setOpen(false), [pathname]);
-
   return (
     <m.nav
-      initial={{ y: -80, opacity: 0 }}
+      initial={false}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease }}
       className={`sticky top-0 z-50 border-b backdrop-blur-xl transition-all duration-300 ${
         scrolled ? "border-emerald-100 bg-white/85 shadow-md shadow-emerald-900/5" : "border-transparent bg-white/70"
       }`}
     >
       <div className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 ${scrolled ? "h-14" : "h-16"}`}>
         {/* Logo */}
-        <Link href="/" className="group flex min-w-0 items-center gap-3">
+        <Link href="/" className="group flex min-w-0 flex-1 items-center gap-3 pr-2 md:flex-none">
           <m.span whileHover={{ rotate: -8, scale: 1.08 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} className="shrink-0">
             {!logoError ? (
               <img src="/logo.png" alt="Logo" className="h-10 w-10 object-contain" onError={() => setLogoError(true)} />
@@ -49,7 +47,7 @@ export default function Navbar() {
             )}
           </m.span>
           <span className="flex min-w-0 flex-col">
-            <span className="whitespace-nowrap font-display text-sm font-semibold leading-tight text-emerald-800">CV Prima Mandiri Distribusi</span>
+            <span className="truncate font-display text-sm font-semibold leading-tight text-emerald-800">CV Prima Mandiri Distribusi</span>
             <span className="hidden whitespace-nowrap text-[10px] uppercase leading-tight tracking-wider text-gray-400 sm:block">Supplier Pakan Hewan Terlengkap & Tercepat</span>
           </span>
         </Link>
@@ -94,8 +92,8 @@ export default function Navbar() {
         {/* Mobile Menu Button */}
         <m.button
           whileTap={{ scale: 0.88 }}
-          className="rounded-xl p-2 text-gray-600 hover:bg-gray-100 md:hidden"
-          onClick={() => setOpen((v) => !v)}
+          className="shrink-0 rounded-xl p-2 text-gray-600 hover:bg-gray-100 md:hidden"
+          onClick={() => setOpenPath(open ? null : pathname)}
           aria-label={open ? "Tutup menu" : "Buka menu"}
           aria-expanded={open}
         >
@@ -129,7 +127,7 @@ export default function Navbar() {
                 <m.div key={l.href} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i, duration: 0.3, ease }}>
                   <Link
                     href={l.href}
-                    className={`block rounded-xl px-4 py-3 text-sm font-semibold ${pathname === l.href ? "bg-emerald-100 text-emerald-800" : "text-gray-600 hover:bg-emerald-50 hover:text-emerald-700"}`}
+                    className={`block rounded-xl px-4 py-3 text-sm font-semibold ${(l.href === "/" ? pathname === "/" : pathname.startsWith(l.href)) ? "bg-emerald-100 text-emerald-800" : "text-gray-600 hover:bg-emerald-50 hover:text-emerald-700"}`}
                   >
                     {l.label}
                   </Link>
@@ -139,7 +137,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, x: -16 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.05 * navLinks.length, duration: 0.3, ease }}
-                href="https://wa.me/628212256908"
+                href={waLink(SUPERVISOR.phone)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block rounded-xl px-4 py-3 text-sm font-bold text-emerald-600 hover:bg-emerald-50"

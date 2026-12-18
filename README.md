@@ -1,25 +1,34 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Menambah foto galeri & logo brand (tanpa ubah kode)
+## Pengaturan penting
 
-Daftar foto galeri dan logo brand dibaca otomatis dari folder `public/` saat
-`npm run dev` / `npm run build`. Cukup upload file, lalu build/deploy ulang
-(otomatis jika memakai Vercel).
+- **Alamat website** (`https://www.pmdklaten.com`) ada di `src/lib/site.ts`; dipakai
+  untuk preview link WhatsApp/Facebook, sitemap, robots, dan data terstruktur
+  Google. Bisa ditimpa lewat env `NEXT_PUBLIC_SITE_URL` bila domain berubah.
+- **Data kontak** (nomor sales, email, alamat, jam operasional, koordinat peta)
+  ada di satu tempat: `src/lib/contacts.ts`. Ubah di sana, semua halaman, footer,
+  PDF price list, dan peta ikut berubah.
+- **Harga produk** diambil dari Google Sheets (`src/lib/fetchProducts.ts`) di
+  server setiap halaman dibuka; bila gagal, browser mencoba sendiri dan
+  menampilkan tombol "Coba lagi".
+- **Security headers & CSP** ada di `next.config.ts`. Bila menambah sumber luar
+  (embed, analytics, font, gambar dari domain lain), tambahkan domainnya di CSP.
+- **Gambar**: simpan dalam ukuran secukupnya (logo brand ≤ 320 px, latar/hero
+  berformat WebP). Gambar besar membuat halaman lambat di HP.
 
-- **Foto galeri produk** → upload ke `public/gallery/` (`.png`, `.jpg`, `.jpeg`,
-  `.webp`, atau `.avif`). Urutan mengikuti nama file (pakai awalan angka bila
-  ingin mengatur posisi, mis. `05-produk-baru.jpg`). Foto lama
-  `public/product-hero-*.png` tetap tampil lebih dulu. Thumbnail WebP dibuat
-  otomatis di `public/gallery-thumbs/`.
-- **Logo brand** → upload ke `public/logos/`. Nama file harus sama dengan nama
-  brand di spreadsheet tanpa spasi/simbol, mis. `royal-canin.png` untuk brand
-  "Royal Canin", `meo.png` untuk "Me-O", `kitchenflavour.png` (atau
-  `kitchen-flavour.png`) untuk "Kitchen Flavour". Logo langsung muncul di tabel
-  produk tanpa mengubah kode.
+## Menambah logo brand (tanpa ubah kode)
+
+Logo brand dibaca otomatis dari folder `public/logos/` saat
+`npm run dev` / `npm run build`. Upload file, lalu build/deploy ulang.
+
+Nama file harus sama dengan nama brand di spreadsheet tanpa spasi/simbol, mis.
+`royal-canin.png` untuk brand "Royal Canin", `meo.png` untuk "Me-O",
+`kitchenflavour.png` (atau `kitchen-flavour.png`) untuk "Kitchen Flavour".
+Logo langsung muncul di tabel produk. Untuk brand yang nama filenya berbeda,
+tambahkan alias di `src/lib/brandLogos.ts`.
 
 Setelah menambah/menghapus file, jalankan `npm run media:sync` bila server dev
 sedang berjalan. Perintah `dev` dan `build` sudah menjalankannya otomatis.
-
 
 ## Getting Started
 

@@ -47,7 +47,16 @@ h1, h2, h3 { font-family: var(--font-display); }
 }
 @keyframes skeleton-shimmer { to { background-position: -200% 0; } }
 
+/* Animasi masuk untuk teks di atas lipatan: murni CSS, jadi teks tetap terlihat
+ * tanpa menunggu JavaScript. Atur lewat --y (geser), --b (blur), --d (jeda), --t (durasi). */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(var(--y, 20px)); filter: blur(var(--b, 0px)); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.hero-in { animation: hero-in var(--t, 0.8s) cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .skeleton { animation: none; }
+  .hero-in { animation: none; }
 }

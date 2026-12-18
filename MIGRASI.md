@@ -7,7 +7,7 @@
 ## Komponen baru
 - lib/motion.ts — easing & variants bersama
 - components/motion/{MotionProvider,Reveal,WaveDivider,PawTrail}
-- components/ui/{PawButton,TabSwitcher,Skeleton,ProductGallery}
+- components/ui/{PawButton,TabSwitcher,Skeleton}
 - app/template.tsx — transisi antar-halaman
 
 ## Aturan pakai

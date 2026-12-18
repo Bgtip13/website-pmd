@@ -1,4 +1,5 @@
 "use client";
+import { SALES, SUPERVISOR, waLink } from "@/lib/contacts";
 import Link from "next/link";
 import {
   Truck,
@@ -20,7 +21,6 @@ import WaveDivider from "@/components/motion/WaveDivider";
 import PawTrail from "@/components/motion/PawTrail";
 import PawButton from "@/components/ui/PawButton";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { ease } from "@/lib/motion";
 
 const AreaMap = dynamic(() => import("@/components/AreaMap"), {
   ssr: false,
@@ -28,7 +28,7 @@ const AreaMap = dynamic(() => import("@/components/AreaMap"), {
 });
 
 /* ─── Hero ─── */
-const HERO_IMAGE = "/cat-pattern.png";
+const HERO_IMAGE = "/cat-pattern.webp";
 
 /* ─── Features ─── */
 const features = [
@@ -40,9 +40,9 @@ const features = [
 
 /* ─── Schedule ─── */
 const schedule = [
-  { area: "Solo Raya", days: "Senin & Kamis", cities: ["Surakarta", "Boyolali", "Klaten", "Sukoharjo", "Sragen", "Karanganyar", "Wonogiri"], sales: "Adelia", phone: "6282342931570", color: "blue" },
-  { area: "DIY & Sekitarnya", days: "Selasa & Jumat", cities: ["Yogyakarta", "Bantul", "Sleman", "Kulon Progo", "Gunung Kidul", "Kebumen", "Purworejo", "Magelang"], sales: "April", phone: "6282323352405", color: "emerald" },
-  { area: "Semarang & Sekitarnya", days: "Rabu & Sabtu", cities: ["Semarang Kota", "Semarang Kabupaten", "Demak", "Kudus", "Pati", "Grobogan", "Salatiga"], sales: "Fitri", phone: "6282323209960", color: "violet" },
+  { area: "Solo Raya", days: "Senin & Kamis", cities: ["Surakarta", "Boyolali", "Klaten", "Sukoharjo", "Sragen", "Karanganyar", "Wonogiri"], sales: "Adelia", phone: SALES.adelia.phone, color: "blue" },
+  { area: "DIY & Sekitarnya", days: "Selasa & Jumat", cities: ["Yogyakarta", "Bantul", "Sleman", "Kulon Progo", "Gunung Kidul", "Kebumen", "Purworejo", "Magelang"], sales: "April", phone: SALES.april.phone, color: "emerald" },
+  { area: "Semarang & Sekitarnya", days: "Rabu & Sabtu", cities: ["Semarang Kota", "Semarang Kabupaten", "Demak", "Kudus", "Pati", "Grobogan", "Salatiga"], sales: "Fitri", phone: SALES.fitri.phone, color: "violet" },
 ];
 
 /* ─── Brands ─── */
@@ -87,7 +87,7 @@ export default function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]); // gambar bergerak lebih lambat
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.2]);
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.12]);
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
@@ -104,39 +104,19 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/80 via-emerald-950/40 to-black/20" />
 
         <m.div style={{ y: textY, opacity: textOpacity }} className="absolute inset-0 flex flex-col items-center justify-center px-4 pb-10 text-center">
-          <m.span
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease, delay: 0.1 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur"
-          >
+          <span style={{ "--y": "16px", "--t": "0.6s", "--d": "0.1s" } as React.CSSProperties} className="hero-in mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur">
             <PawPrint className="h-4 w-4" /> Distributor Pakan Kucing & Anjing
-          </m.span>
-          <m.h1
-            initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.9, ease, delay: 0.2 }}
-            className="mb-4 text-3xl font-semibold tracking-tight text-white drop-shadow-lg sm:text-4xl md:text-5xl lg:text-6xl"
-          >
+          </span>
+          <h1 style={{ "--y": "30px", "--b": "10px", "--t": "0.9s", "--d": "0.2s" } as React.CSSProperties} className="hero-in mb-4 text-3xl font-semibold tracking-tight text-white drop-shadow-lg sm:text-4xl md:text-5xl lg:text-6xl">
             CV Prima Mandiri Distribusi
-          </m.h1>
-          <m.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease, delay: 0.4 }}
-            className="mb-8 max-w-2xl text-base text-gray-100 drop-shadow sm:text-lg md:text-xl"
-          >
+          </h1>
+          <p style={{ "--y": "20px", "--t": "0.8s", "--d": "0.4s" } as React.CSSProperties} className="hero-in mb-8 max-w-2xl text-base text-gray-100 drop-shadow sm:text-lg md:text-xl">
             Supplier Pakan Hewan Kesayangan Lengkap & Cepat untuk area Jawa Tengah dan DIY.
-          </m.p>
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease, delay: 0.55 }}
-            className="flex flex-col gap-3 sm:flex-row"
-          >
+          </p>
+          <div style={{ "--y": "20px", "--t": "0.8s", "--d": "0.55s" } as React.CSSProperties} className="hero-in flex flex-col gap-3 sm:flex-row">
             <PawButton href="/produk" variant="primary" icon={<ArrowRight className="h-5 w-5" />}>Lihat Produk</PawButton>
             <PawButton href="/kontak" variant="light" icon={<Phone className="h-5 w-5" />}>Hubungi Admin</PawButton>
-          </m.div>
+          </div>
         </m.div>
       </section>
       <WaveDivider from="bg-emerald-900" to="text-cream" />
@@ -264,14 +244,14 @@ export default function HomePage() {
 
       {/* ═══ CTA ═══ */}
       <section className="relative overflow-hidden bg-emerald-700 pb-20 pt-10">
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "url('/cat-pattern.png')", backgroundSize: "cover", backgroundPosition: "center" }} />
+        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "url('/cat-pattern.webp')", backgroundSize: "cover", backgroundPosition: "center" }} />
         <div aria-hidden className="absolute -right-10 top-6 hidden animate-float text-white/10 sm:block"><PawPrint className="h-40 w-40" strokeWidth={1.2} /></div>
         <Reveal className="relative mx-auto max-w-7xl px-4 text-center sm:px-6">
           <h2 className="mb-4 text-3xl font-semibold text-white sm:text-4xl">Siap Memesan?</h2>
           <p className="mx-auto mb-8 max-w-xl text-emerald-100">Hubungi admin kami sekarang dan dapatkan harga terbaik untuk pakan kucing & anjing berkualitas.</p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <PawButton href="https://wa.me/628212256908" external variant="light" icon={<Phone className="h-5 w-5" />}>Supervisor Sales</PawButton>
-            <PawButton href="https://wa.me/6282342931570" external variant="outline">Chat WhatsApp</PawButton>
+            <PawButton href={waLink(SUPERVISOR.phone)} external variant="light" icon={<Phone className="h-5 w-5" />}>Supervisor Sales</PawButton>
+            <PawButton href={waLink(SALES.adelia.phone)} external variant="outline">Chat WhatsApp</PawButton>
           </div>
         </Reveal>
       </section>
