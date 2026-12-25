@@ -197,18 +197,10 @@ export async function generatePDF(products: Product[]) {
   doc.setLineWidth(0.5);
   doc.line(marginX, 33, pageWidth - marginX, 33);
 
-  doc.setFontSize(9);
-  doc.setTextColor(60, 60, 60);
-  doc.text(
-    "Daftar Harga Normal - Untuk harga grosir silakan hubungi admin kami",
-    marginX,
-    39
-  );
-
   /* ── Logo brand untuk baris tabel (diambil sekali per brand) ── */
   const brandLogoMap = await loadBrandLogoMap(products.map((p) => p.brand));
 
-  let cursorY = 46;
+  let cursorY = 40;
 
   /* ── Tabel per kategori ──
    * Brand jadi baris judul (logo + nama) sekali saja, lalu produk di bawahnya.
@@ -487,17 +479,13 @@ export async function generatePDF(products: Product[]) {
     doc.setLineWidth(0.2);
     doc.line(marginX, pageHeight - 20, pageWidth - marginX, pageHeight - 20);
 
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7);
-    doc.setTextColor(5, 120, 85);
-    doc.text("Untuk harga grosir, silakan hubungi admin kami:", marginX, pageHeight - 15.5);
-
     doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
     doc.setTextColor(110, 110, 110);
     doc.text(
       `Supervisor Sales ${formatPhoneLocal(SUPERVISOR.phone)} | Solo: ${SALES.adelia.name} ${formatPhoneLocal(SALES.adelia.phone)} | DIY: ${SALES.april.name} ${formatPhoneLocal(SALES.april.phone)} | Semarang: ${SALES.fitri.name} ${formatPhoneLocal(SALES.fitri.phone)}`,
       marginX,
-      pageHeight - 11.5
+      pageHeight - 13
     );
 
     doc.text("CV Prima Mandiri Distribusi", marginX, pageHeight - 6.5);
