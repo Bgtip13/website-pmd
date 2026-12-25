@@ -129,8 +129,8 @@ export default function ProdukClient({ initialProducts }: { initialProducts: Pro
             Produk & Price List
           </h1>
           <p style={{ "--y": "16px", "--t": "0.7s", "--d": "0.15s" } as React.CSSProperties} className="hero-in text-emerald-100 text-lg max-w-2xl">
-            Daftar lengkap produk pakan kucing &amp; anjing yang tersedia. Harga normal
-            tercantum — untuk harga grosir, hubungi admin kami.
+            Daftar lengkap produk pakan kucing &amp; anjing yang tersedia. Harga grosir
+            tercantum — untuk harga grosir skala besar, hubungi admin kami.
           </p>
         </div>
       </section>
@@ -147,8 +147,8 @@ export default function ProdukClient({ initialProducts }: { initialProducts: Pro
             </h3>
             <ul className="grid gap-2 text-sm text-gray-600 sm:grid-cols-3">
               {[
-                "Harga yang tercantum adalah harga normal",
-                "Untuk harga grosir, silakan chat admin langsung",
+                "Harga yang tercantum adalah harga grosir",
+                "Untuk penawaran grosir skala besar, silakan hubungi admin secara langsung",
                 "Stok dan harga dapat berubah sewaktu-waktu",
               ].map((t) => (
                 <li key={t} className="flex items-start gap-2">
